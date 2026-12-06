@@ -1,0 +1,67 @@
+<%- include('../partials/header') %>
+
+<a class="back-link" href="/movimentacoes">← Voltar para movimentações</a>
+<section class="page-heading form-heading">
+  <div>
+    <h1><%= title %></h1>
+    <p>O sistema registra a data e a hora automaticamente.</p>
+  </div>
+</section>
+
+<div class="form-card">
+  <%- include('../partials/form-errors') %>
+  <% if (erroGeral) { %><div class="alert alert-danger" role="alert"><%= erroGeral %></div><% } %>
+
+  <% if (insumos.length === 0) { %>
+    <p>Cadastre um insumo para continuar.</p>
+    <a class="btn btn-primary" href="/insumos/novo">Cadastrar insumo</a>
+  <% } else if (tipo === 'ENTRADA' && fornecedores.length === 0) { %>
+    <p>Cadastre um fornecedor para continuar.</p>
+    <a class="btn btn-primary" href="/fornecedores/novo">Cadastrar fornecedor</a>
+  <% } else { %>
+    <form action="/movimentacoes/<%= caminho %>" method="post">
+      <% if (tipo === 'ENTRADA') { %>
+        <div class="mb-4">
+          <label class="form-label" for="fornecedorId">Fornecedor *</label>
+          <select id="fornecedorId" name="fornecedorId" class="form-select <%= campos.fornecedorId ? 'is-invalid' : '' %>" required>
+            <option value="">Selecione um fornecedor</option>
+            <% for (const fornecedor of fornecedores) { %>
+              <option value="<%= fornecedor.id %>" <%= valores.fornecedorId === String(fornecedor.id) ? 'selected' : '' %>>
+                <%= fornecedor.nome %> · <%= fornecedor.municipio %>/<%= fornecedor.uf %>
+              </option>
+            <% } %>
+          </select>
+        </div>
+      <% } %>
+
+      <fieldset class="mb-4">
+        <legend class="h5">Itens</legend>
+        <div id="itens">
+          <% for (const [indice, item] of valores.itens.entries()) { %>
+            <%- include('item', { indice, item }) %>
+          <% } %>
+        </div>
+        <template id="novo-item">
+          <%- include('item', { indice: 'novo', item: { insumoId: '', quantidade: '' } }) %>
+        </template>
+        <button class="btn btn-outline-secondary" id="adicionar-item" type="button">Adicionar insumo</button>
+      </fieldset>
+
+      <% if (tipo === 'SAIDA') { %>
+        <div class="mb-3">
+          <label class="form-label" for="observacao">Observação <span class="optional-label">opcional</span></label>
+          <textarea class="form-control <%= campos.observacao ? 'is-invalid' : '' %>" id="observacao"
+            name="observacao" rows="3" maxlength="500"><%= valores.observacao %></textarea>
+        </div>
+      <% } %>
+
+      <div class="form-actions">
+        <a class="btn btn-light" href="/movimentacoes">Cancelar</a>
+        <button class="btn btn-primary" type="submit"><%= title %></button>
+      </div>
+    </form>
+  <% } %>
+</div>
+
+<script defer src="/assets/estoque.js"></script>
+<%- include('../partials/footer') %>

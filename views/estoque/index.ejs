@@ -1,0 +1,76 @@
+<%- include('../partials/header') %>
+
+<section class="page-heading">
+  <div>
+    <h1>Movimentações de estoque</h1>
+    <p>Consulte as entradas e saídas registradas no estoque do RU.</p>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    <a class="btn btn-primary" href="/movimentacoes/compra">Registrar compra</a>
+    <a class="btn btn-outline-secondary" href="/movimentacoes/saida">Registrar saída</a>
+  </div>
+</section>
+
+<% if (mensagem) { %><div class="alert alert-success" role="status"><%= mensagem %></div><% } %>
+
+<section class="catalog" aria-labelledby="history-title">
+  <div class="catalog-heading">
+    <div>
+      <h2 id="history-title">Histórico de movimentações</h2>
+      <p>Os registros mais recentes aparecem primeiro. Datas e horas no horário de Brasília.</p>
+    </div>
+    <span class="count-label"><%= movimentacoes.length %> <%= movimentacoes.length === 1 ? 'registro' : 'registros' %></span>
+  </div>
+
+  <nav class="history-filters" aria-label="Filtrar por tipo de movimentação">
+    <% for (const filtro of [
+      { tipo: undefined, texto: 'Todas', url: '/movimentacoes' },
+      { tipo: 'ENTRADA', texto: 'Entradas', url: '/movimentacoes?tipo=ENTRADA' },
+      { tipo: 'SAIDA', texto: 'Saídas', url: '/movimentacoes?tipo=SAIDA' },
+    ]) { %>
+      <a class="history-filter" href="<%= filtro.url %>"<% if (filtro.tipo === tipoSelecionado) { %> aria-current="page"<% } %>><%= filtro.texto %></a>
+    <% } %>
+  </nav>
+
+  <% if (movimentacoes.length > 0) { %>
+    <div class="table-responsive" role="region" aria-label="Tabela de movimentações" tabindex="0">
+      <table class="table history-table align-middle mb-0">
+        <thead>
+          <tr>
+            <th scope="col" aria-sort="descending">Data e hora</th>
+            <th scope="col">Insumo</th>
+            <th scope="col">Tipo</th>
+            <th scope="col">Registro</th>
+            <th scope="col" class="text-end">Quantidade movimentada</th>
+            <th scope="col">Observação</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% for (const movimentacao of movimentacoes) { %>
+            <% const entrada = movimentacao.tipo === 'ENTRADA'; %>
+            <tr>
+              <td class="text-nowrap"><time datetime="<%= movimentacao.data %>"><%= formatarData(movimentacao.data) %></time></td>
+              <td class="item-details"><strong><%= movimentacao.nomeInsumo %></strong></td>
+              <td><span class="movement-type <%= entrada ? 'entrada' : 'saida' %>"><%= entrada ? 'Entrada' : 'Saída' %></span></td>
+              <td class="text-nowrap"><%= entrada ? 'Compra' : 'Saída' %> #<%= movimentacao.operacaoId %></td>
+              <td class="text-end text-nowrap stock-quantity"><%= entrada ? '+' : '−' %><%= formatarQuantidade(movimentacao.quantidade) %> <%= movimentacao.unidadeMedida %></td>
+              <td class="history-note"><%= movimentacao.observacao || '—' %></td>
+            </tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  <% } else if (tipoSelecionado) { %>
+    <div class="empty-state">
+      <h3><%= tipoSelecionado === 'ENTRADA' ? 'Nenhuma entrada registrada' : 'Nenhuma saída registrada' %></h3>
+      <a href="/movimentacoes">Ver todas as movimentações</a>
+    </div>
+  <% } else { %>
+    <div class="empty-state">
+      <h3>Nenhuma movimentação registrada</h3>
+      <p>Os recebimentos e consumos registrados aparecerão aqui.</p>
+    </div>
+  <% } %>
+</section>
+
+<%- include('../partials/footer') %>
