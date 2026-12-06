@@ -15,7 +15,7 @@ Sistema para cadastrar insumos e fornecedores e registrar compras e saídas de e
 Você precisa do **Node.js 22.9 ou superior** e do **MySQL Server 8.0** rodando no computador. Use o MySQL Workbench para executar os scripts SQL.
 
 ```powershell
-git clone https://github.com/eomarcoss/Gerenciador-de-Insumos-RU.git
+git clone https://github.com/eomarcoss/Trabalho-BD-Gerenciador-RU.git
 cd Gerenciador-de-Insumos-RU
 npm ci
 ```
